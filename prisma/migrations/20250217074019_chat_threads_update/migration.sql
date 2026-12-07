@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE `Threads` ADD COLUMN `seen` BOOLEAN NOT NULL DEFAULT false,
+    ADD COLUMN `unreadCount` INTEGER NOT NULL DEFAULT 0;

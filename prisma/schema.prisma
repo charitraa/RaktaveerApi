@@ -1,0 +1,302 @@
+datasource db {
+    provider = "mysql"
+    url      = env("PRODUCTION_DATABASE_URL")
+}
+
+generator client {
+    provider        = "prisma-client-js"
+binaryTargets = ["debian-openssl-1.1.x", "rhel-openssl-1.1.x"]
+}
+
+enum EAccountStatus {
+    Active
+    Blocked
+}
+
+enum EBloodRequestStatus {
+    Pending
+    Ongoing
+    Closed
+    Expired
+    Rejected
+}
+
+enum EDonationConfirmationStatus {
+    Pending
+    Approved
+    Rejected
+}
+
+enum EBloodGroup {
+    AP
+    AN
+    BP
+    BN
+    OP
+    ON
+    ABP
+    ABN
+    Unknown
+}
+
+enum EUrgency {
+    Desperate
+    Urgent
+    NotUrgent
+    Reserve
+}
+
+enum ETransactionType {
+    Donated
+    Received
+}
+
+enum EBloodType {
+    WholeBlood
+    PackedCells
+    FreshBlood
+    Other
+}
+
+enum EGender {
+    Male
+    Female
+    Others
+}
+
+enum ThreadMessageType {
+    Sent
+    Received
+    Info
+}
+
+model Users {
+    userId    String    @id @default(cuid())
+    fullName  String
+    address String?
+    latitude String?
+    longitude String?
+    iconUrl String?
+    contact String?
+    gender EGender @default(Male)
+    dob DateTime?
+    bloodGroup EBloodGroup?
+    profileCompletion Float? @default(0)
+    email String @unique
+    username     String    @unique
+    password  String
+    userRole Int? @default(1)
+    status EAccountStatus @default(Active)
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+    deletedAt DateTime?
+    @@index([fullName])
+    @@index([email])
+    sessions Sessions[]
+    profiles Profiles?
+    bloodRequests BloodRequests[]
+    acceptors Acceptors[]
+    transactions Transactions[]
+    userStats UserStats[]
+    notifications Notifications[]
+    donationConfirmations DonationConfirmations[]
+    cancellations CancellationReasons[]
+}
+
+model Profiles {
+    profileId String @id @default(cuid())
+    highBP Boolean?
+    lowBP Boolean?
+    diabetes Boolean?
+    kidneyDisease Boolean?
+    surgery Boolean?
+    jaundice Boolean?
+    intoxication Boolean?
+    veneralDisease Boolean?
+    typhoid Boolean?
+    tuberculosis Boolean?
+    hiv Boolean?
+    pregnancy Boolean?
+    heartDisease Boolean?
+    lungsDisease Boolean?
+    tattoo Boolean?
+    recentlyVaccinated Boolean?
+    breastFeeding Boolean?
+    userId String @unique
+    users Users @relation(fields: [userId], references: [userId])
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+    deletedAt DateTime?
+}
+
+model BloodRequests {
+    bloodRequestId String @id @default(cuid())
+    patientName String
+    sex EGender
+    age Int?
+    ward String?
+    bedNo String?
+    department String?
+    bloodGroup EBloodGroup
+    urgency EUrgency
+    amountMl Float
+    bloodType EBloodType?
+    requiredDate DateTime
+    status EBloodRequestStatus @default(Pending)
+    requisitionSlip String
+    userId String
+    users Users @relation(fields: [userId], references: [userId])
+    hospitalId String
+    hospitals Hospitals @relation(fields: [hospitalId], references: [hospitalId])
+    acceptors Acceptors[]
+    transactions Transactions[]
+    cancellations CancellationReasons[]
+    donationConfirmations DonationConfirmations[]
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+    deletedAt DateTime?
+}
+
+model Acceptors {
+    acceptorId String @id @default(cuid())
+    bloodRequestId String
+    userId String
+    bloodRequests BloodRequests @relation(fields: [bloodRequestId], references: [bloodRequestId])
+    users Users @relation(fields: [userId], references: [userId])
+    hasDonated Boolean?
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+    deletedAt DateTime?
+}
+
+model Transactions {
+    transactionId String @id @default(cuid())
+    type ETransactionType
+    amountMl Float
+    rewardsGained Float
+    transactionDate DateTime
+    bloodRequestId String
+    userId String
+    bloodRequests BloodRequests @relation(fields: [bloodRequestId], references: [bloodRequestId])
+    users Users @relation(fields: [userId], references: [userId])
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+    deletedAt DateTime?
+}
+
+model UserStats {
+    userStatId String @id @default(cuid())
+    donationCount Int
+    receivalCount Int
+    amountReceivedMl Int
+    amountDonatedMl Int
+    rewardPoints Float
+    userId String
+    users Users @relation(fields: [userId], references: [userId])
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+    deletedAt DateTime?
+}
+
+model Notifications {
+    notificationId String @id @default(cuid())
+    userId String
+    title String
+    body String
+    iconUrl String?
+    read Boolean @default(false)
+    users Users @relation(fields: [userId], references: [userId])
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+    deletedAt DateTime?
+}
+
+model DonationConfirmations {
+    donorConfirmationId String @id @default(cuid())
+    userId String
+    bloodRequestId String
+    amountMl Int
+    users Users @relation(fields: [userId], references: [userId])
+    requests BloodRequests @relation(fields: [bloodRequestId], references: [bloodRequestId])
+    status EDonationConfirmationStatus @default(Pending)
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+    deletedAt DateTime?
+}
+
+model Chats {
+    chatId String @id @default(cuid())
+    sendor String
+    receiver String
+    text String
+    read Boolean @default(false)
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+    deletedAt DateTime?
+    @@index([sendor])
+    @@index([receiver])
+}
+
+model Threads {
+    threadId String
+    userId String 
+    threadName String 
+    lastMessage String
+    iconUrl String?
+    lastMessageType ThreadMessageType @default(Info)
+    unreadCount Int @default(0)
+    seen Boolean @default(false)
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+    deletedAt DateTime?
+
+    @@id([userId, threadId])
+}
+
+model Hospitals {
+    hospitalId String @id @default(cuid())
+    address String
+    latitude String?
+    longitude String?
+    name String
+    bloodRequests BloodRequests[]
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+    deletedAt DateTime?
+    @@index([name])
+}
+
+model CancellationReasons {
+    cancellationRequestId String @id @default(cuid())
+    userId String
+    bloodRequestId String
+    reason String
+    users Users @relation(references: [userId], fields: [userId])
+    requests BloodRequests @relation(references: [bloodRequestId], fields: [bloodRequestId])
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+    deletedAt DateTime?
+}
+
+model Events {
+    eventId String @id @default(cuid())
+    venue String
+    bannerIcon String?
+    title String
+    description String
+    latitude String?
+    longitude String?
+}
+
+model Sessions {
+  sessionId BigInt @id @default(autoincrement())
+  session String @unique
+  userId String
+  userRole Int
+  users Users @relation(fields: [userId], references: [userId])
+  userStatus EAccountStatus @default(Active)
+  createdAt DateTime @default(now()) @db.Timestamp(3)
+  deletedAt DateTime?
+  expiresAt DateTime @db.Timestamp(3)
+}
+

@@ -9,6 +9,9 @@ serviceAccountKey.json
 *.pem
 *.key
 
+# Server-specific config
+.htaccess
+
 # Runtime storage (uploads, logs)
 public/storage/
 src/public/storage/

@@ -40,6 +40,10 @@ const initializeRoutes = (app) => {
     app.use(api("verification"), verificationController_1.default);
     app.use(api("feedback"), feedbackController_1.default);
     app.use(api("external-donations"), externalDonationController_1.default);
+    // Chat routes under /api/ — the server only forwards /, /api/* and /public/* to Node.
+    app.use(api("chats/auth"), ablyAuth_1.default);
+    app.use(api("chats"), auth_1.authorize, chatsController_1.default);
+    // Old paths kept for existing app versions / local development.
     app.use("/chats/auth", ablyAuth_1.default);
     app.use("/chats", auth_1.authorize, chatsController_1.default);
 };

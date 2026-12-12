@@ -15,6 +15,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.requestInfo = exports.viewRequests = exports.cancelBloodRequest = exports.updateSlip = exports.updateBloodRequest = exports.createBloodRequest = void 0;
 const client_1 = require("@prisma/client");
 const UserRoles_1 = __importDefault(require("../../entities/UserRoles"));
+const constants_1 = require("../../entities/constants");
 const formatValidationErrors_1 = __importDefault(require("../../utils/formatValidationErrors"));
 const prismaClient_1 = __importDefault(require("../../utils/prismaClient"));
 const BloodRequest_1 = __importDefault(require("../../validations/BloodRequest"));
@@ -29,7 +30,7 @@ const matcher_1 = require("../../utils/matcher");
 const requestPool_1 = require("../../utils/requestPool");
 const clearFileCache = (filePath) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        yield fs_1.promises.unlink(path_1.default.resolve(filePath));
+        yield fs_1.promises.unlink(path_1.default.resolve(constants_1.PROJECT_ROOT, filePath));
     }
     catch (error) {
         logging_1.default.error(error.message, { stack: error.stack });

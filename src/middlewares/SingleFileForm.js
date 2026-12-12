@@ -25,7 +25,7 @@ const mimetypes = new Set([
 const singleFileForm = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     const form = (0, formidable_1.default)({
         multiples: false,
-        uploadDir: path_1.default.resolve(constants_1.UPLOADS_DIR),
+        uploadDir: constants_1.UPLOADS_DIR_ABS,
         filename: (name, ext, part, form) => {
             var _a;
             return `${(0, uuid_1.v7)().split("-")[0]}_${Date.now()}.${(_a = part.originalFilename) === null || _a === void 0 ? void 0 : _a.split(".").pop()}`;

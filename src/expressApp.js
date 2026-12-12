@@ -21,6 +21,7 @@ const errorHandler_1 = __importDefault(require("./middlewares/errorHandler"));
 const routesLogger_1 = __importDefault(require("./utils/routesLogger"));
 require("./utils/bigintSerializer");
 const production_1 = __importDefault(require("./startup/production"));
+const constants_1 = require("./entities/constants");
 dotenv_1.default.config();
 const app = (0, express_1.default)();
 const corsConfig = (0, cors_1.default)({
@@ -63,7 +64,10 @@ app.get("/test", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     `);
 }));
 app.get("/public/storage/uploads/*", (req, res) => {
-    res.sendFile(req.params[0], { root: "./public/storage/uploads" });
+    res.sendFile(req.params[0], { root: constants_1.UPLOADS_DIR_ABS }, (err) => {
+        if (err && !res.headersSent)
+            res.status(err.status === 404 || err.code === "ENOENT" ? 404 : 500).json({ error: "File not found" });
+    });
 });
 // sendSms('9829293466', 'How was your hike ? care to share ?');
 // handle and log async errors
